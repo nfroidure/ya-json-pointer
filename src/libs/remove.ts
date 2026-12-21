@@ -1,10 +1,19 @@
 import { type JsonValue } from 'type-fest';
 import { type JsonPath, type JsonPointer } from './types.js';
 import { parse } from './parse.js';
-import { ok, fail } from 'zresult';
+import { ok, fail, type Result } from 'zresult';
 import { getQuery } from './get.js';
+import { YError } from 'yerror';
 
-export function remove(data: JsonValue, pointer: JsonPointer) {
+export function remove(
+  data: JsonValue,
+  pointer: JsonPointer,
+): Result<
+  JsonValue | undefined,
+  | YError<'E_JSON_POINTER_QUERY_FAILURE'>
+  | YError<'E_JSON_POINTER_INVALID'>
+  | YError<'E_JSON_POINTER_BAD_TOKEN'>
+> {
   const result = parse(pointer);
 
   if (!result.ok) {
@@ -14,7 +23,10 @@ export function remove(data: JsonValue, pointer: JsonPointer) {
   return removeQuery(data, result.value);
 }
 
-export function removeQuery(data: JsonValue, path: JsonPath) {
+export function removeQuery(
+  data: JsonValue,
+  path: JsonPath,
+): Result<JsonValue | undefined, YError<'E_JSON_POINTER_QUERY_FAILURE'>> {
   if (path.length === 0) {
     return ok(undefined);
   }

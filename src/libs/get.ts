@@ -1,9 +1,18 @@
 import { type JsonValue } from 'type-fest';
 import { type JsonPath, type JsonPointer } from './types.js';
 import { parse } from './parse.js';
-import { ok, fail } from 'zresult';
+import { ok, fail, type Result } from 'zresult';
+import { YError } from 'yerror';
 
-export function get(data: JsonValue, pointer: JsonPointer) {
+export function get(
+  data: JsonValue,
+  pointer: JsonPointer,
+): Result<
+  JsonValue,
+  | YError<'E_JSON_POINTER_QUERY_FAILURE'>
+  | YError<'E_JSON_POINTER_INVALID'>
+  | YError<'E_JSON_POINTER_BAD_TOKEN'>
+> {
   const result = parse(pointer);
 
   if (!result.ok) {
@@ -13,7 +22,10 @@ export function get(data: JsonValue, pointer: JsonPointer) {
   return getQuery(data, result.value);
 }
 
-export function getQuery(data: JsonValue, path: JsonPath) {
+export function getQuery(
+  data: JsonValue,
+  path: JsonPath,
+): Result<JsonValue, YError<'E_JSON_POINTER_QUERY_FAILURE'>> {
   let resolved = data;
 
   for (const token of path) {
