@@ -26,7 +26,7 @@
     }
   },
   "name": "ya-json-pointer",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Yet another JSON pointers implementation",
   "exports": {
     ".": "./dist/index.js",
